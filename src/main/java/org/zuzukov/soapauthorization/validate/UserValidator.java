@@ -1,9 +1,9 @@
 package org.zuzukov.soapauthorization.validate;
 
-import org.zuzukov.soapauthorization.entity.User;
+import org.zuzukov.soapauthorization.entity.Users;
 
 public class UserValidator {
-    public boolean validateUser(User user) {
+    public boolean validateUser(Users user) {
         if (user.getName() == null || user.getName().isEmpty()) {
             return false;
         }
