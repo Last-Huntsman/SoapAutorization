@@ -3,12 +3,13 @@ package org.zuzukov.soapauthorization.entity;
 
 import jakarta.persistence.*;
 
+
 import java.util.List;
 @Entity
-public class Users {
+public class Users  {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    long id;
+    Long id;
     String name;
     String password;
     String login;
@@ -40,5 +41,21 @@ public class Users {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
+
+    public void setLogin(String login) {
+        this.login = login;
+    }
+
+    public void setRoles(List<Role> roles) {
+        this.roles = roles;
     }
 }

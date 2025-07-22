@@ -26,16 +26,14 @@ public class UserService {
                 .toList();
     }
 
-    public List<UserWithRolesDto> findAllWithRoles() {
-        return userRepository
-                .findAll()
-                .stream()
-                .map(user -> new UserWithRolesDto(
-                        user.getId(),
-                        user.getName(),
-                        user.getLogin(),
-                        user.getRoles()))
-                .toList();
+    public UserWithRolesDto findById(Long id) {
+        Optional<Users> userOptional = userRepository.findById(id);
+        if (userOptional.isPresent()) {
+            Users user = userOptional.get();
+            return new UserWithRolesDto(user.getId(), user.getName(), user.getLogin(), user.getRoles());
+        }
+        return null;
+
     }
 
     public boolean delete(Users user) {
@@ -52,10 +50,18 @@ public class UserService {
     public boolean update(Users user) {
         Optional<Users> userOptional = userRepository.findById(user.getId());
         if (userOptional.isPresent()) {
-            userRepository.save(user);
+            Users existingUser = userOptional.get();
+            existingUser.setName(user.getName());
+            existingUser.setLogin(user.getLogin());
+            existingUser.setPassword(user.getPassword());
+            existingUser.getRoles().clear();
+            existingUser.getRoles().addAll(user.getRoles());
+
+            userRepository.save(existingUser);
             return true;
         }
-       return false;
+
+        return false;
     }
 }
 
