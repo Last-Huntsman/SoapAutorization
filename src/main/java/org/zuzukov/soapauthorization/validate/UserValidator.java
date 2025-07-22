@@ -1,10 +1,13 @@
 package org.zuzukov.soapauthorization.validate;
 
 import org.springframework.stereotype.Component;
-import org.zuzukov.soapauthorization.entity.Users;
+import org.zuzukov.soapauthorization.entity.User;
 @Component
 public class UserValidator {
-    public boolean validateUser(Users user) {
+    public boolean validateUser(User user) {
+        if (user == null) {
+            return false;
+        }
         if (user.getName() == null || user.getName().isEmpty()) {
             return false;
         }
