@@ -4,11 +4,13 @@ public abstract class UserDtoBase {
     long id;
     String name;
     String login;
+    String password;
 
-    public UserDtoBase(long id, String name, String login) {
+    public UserDtoBase(long id, String name, String login, String password) {
         this.id = id;
         this.name = name;
         this.login = login;
+        this.password = password;
     }
 
     public long getId() {
@@ -23,4 +25,7 @@ public abstract class UserDtoBase {
         return login;
     }
 
+    public String getPassword() {
+        return password;
+    }
 }

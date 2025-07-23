@@ -36,6 +36,13 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
+        <!-- https://mvnrepository.com/artifact/org.springframework.ws/spring-ws-test -->
+        <dependency>
+            <groupId>org.springframework.ws</groupId>
+            <artifactId>spring-ws-test</artifactId>
+            <version>3.1.7</version>
+            <scope>test</scope>
+        </dependency>
 
 
         <!-- Spring JPA + H2 -->
@@ -114,7 +121,7 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- JAXB генерация -->
+
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>jaxb2-maven-plugin</artifactId>
@@ -146,7 +153,6 @@
                     </execution>
                 </executions>
             </plugin>
-            <!-- Компилятор -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -159,7 +165,6 @@
             </plugin>
         </plugins>
 
-        <!-- ⬇️ Указываем, что сгенерированный код — часть исходников -->
         <resources>
             <resource>
                 <directory>${project.basedir}/src/main/resources</directory>

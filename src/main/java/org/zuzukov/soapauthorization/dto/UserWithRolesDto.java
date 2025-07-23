@@ -8,8 +8,8 @@ public class UserWithRolesDto extends UserDtoBase {
     List<Role> roles;
 
 
-    public UserWithRolesDto(long id, String name, String login, List<Role> roles) {
-        super(id, name, login);
+    public UserWithRolesDto(long id, String name, String login, String password, List<Role> roles) {
+        super(id, name, login,password);
         this.roles = roles;
     }
 

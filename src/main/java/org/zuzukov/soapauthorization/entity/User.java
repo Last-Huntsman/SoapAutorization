@@ -21,7 +21,7 @@ public class User {
     @Column(name = "role")
     List<Role> roles;
 
-    public long getId() {
+    public Long getId() {
         return id;
     }
 
