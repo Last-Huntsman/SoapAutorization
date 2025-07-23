@@ -9,14 +9,14 @@ import org.zuzukov.soapauthorization.entity.Role;
 import org.zuzukov.soapauthorization.repository.UserRepository;
 import org.zuzukov.soapauthorization.soap.gen.AddUserRequest;
 import org.zuzukov.soapauthorization.soap.gen.AddUserResponse;
-import org.zuzukov.soapauthorization.soap.gen.RoleType;
+
 import org.zuzukov.soapauthorization.soap.gen.UserInput;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @Transactional
-class UserCreationSoapTest {
+class UserAddedTest {
 
     @Autowired
     private UserEndpoint userEndpoint;
@@ -35,7 +35,7 @@ class UserCreationSoapTest {
 
 
         UserInput.Roles roles = new UserInput.Roles();
-        roles.getRole().add(RoleType.USER); // Используем сгенерированный enum RoleType
+        roles.getRole().add("USER"); // Используем сгенерированный enum RoleType
         userInput.setRoles(roles);
         request.setUser(userInput);
 
@@ -50,6 +50,8 @@ class UserCreationSoapTest {
         assertTrue(savedUser.isPresent());
         assertEquals("Тестовый Пользователь", savedUser.get().getName());
         assertEquals("test_user", savedUser.get().getLogin());
-        assertTrue(savedUser.get().getRoles().contains(Role.USER));
+
+        assertTrue(savedUser.get().getRoles().stream()
+                .anyMatch(role -> "USER".equals(role.getName())));
     }
 }

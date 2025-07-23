@@ -1,4 +1,4 @@
-package org.zuzukov.soapauthorization;
+package org.zuzukov.soapauthorization.service;
 
 import org.springframework.boot.web.servlet.ServletRegistrationBean;
 import org.springframework.context.ApplicationContext;

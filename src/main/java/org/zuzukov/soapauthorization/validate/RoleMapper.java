@@ -1,14 +1,17 @@
 package org.zuzukov.soapauthorization.validate;
 
 import org.zuzukov.soapauthorization.entity.Role;
-import org.zuzukov.soapauthorization.soap.gen.RoleType;
 
+
+// RoleMapper.java
 public class RoleMapper {
-    public static Role toEntity(RoleType roleType) {
-        return Role.valueOf(roleType.name());
+    public static Role toEntity(String roleName) {
+        Role role = new Role();
+        role.setName(roleName);
+        return role;
     }
 
-    public static RoleType toSoap(Role role) {
-        return RoleType.valueOf(role.name());
+    public static String toSoap(Role role) {
+        return role.getName();
     }
 }

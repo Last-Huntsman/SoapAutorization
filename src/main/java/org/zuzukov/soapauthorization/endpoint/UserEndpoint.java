@@ -1,7 +1,6 @@
 package org.zuzukov.soapauthorization.endpoint;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.validation.Errors;
 import org.springframework.ws.server.endpoint.annotation.Endpoint;
 import org.springframework.ws.server.endpoint.annotation.PayloadRoot;
 import org.springframework.ws.server.endpoint.annotation.RequestPayload;
@@ -16,8 +15,9 @@ import org.zuzukov.soapauthorization.validate.RoleMapper;
 import org.zuzukov.soapauthorization.validate.UserValidator;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
-
 @Endpoint
 public class UserEndpoint {
     private static final String NAMESPACE_URI = "http://zuzukov.org/soapauthorization/soap";
@@ -44,11 +44,10 @@ public class UserEndpoint {
                     user.setId(dto.getId());
                     user.setName(dto.getName());
                     user.setLogin(dto.getLogin());
-                    user.setPassword(dto.getPassword());
+                    // Не возвращаем пароль в ответе
                     return user;
                 })
                 .collect(Collectors.toList());
-
 
         if (!soapUsers.isEmpty()) {
             GetAllUsersWithoutRolesResponse.Users usersWrapper = new GetAllUsersWithoutRolesResponse.Users();
@@ -59,35 +58,37 @@ public class UserEndpoint {
         return response;
     }
 
-
     @PayloadRoot(namespace = NAMESPACE_URI, localPart = "getUserByIdRequest")
     @ResponsePayload
     public GetUserByIdResponse getUserById(@RequestPayload GetUserByIdRequest request) {
         GetUserByIdResponse response = new GetUserByIdResponse();
 
-        UserWithRolesDto user = userService.findById(request.getId()).get();
+        Optional<UserWithRolesDto> userOptional = userService.findById(request.getId());
+        if (userOptional.isEmpty()) {
+            response.setSuccess(false);
+            return response;
+        }
 
-        if (user != null) {
-            UserWithRoles userWithRoles = new UserWithRoles();
-            userWithRoles.setId(user.getId());
-            userWithRoles.setName(user.getName());
-            userWithRoles.setLogin(user.getLogin());
-            userWithRoles.setPassword(user.getPassword());
+        UserWithRolesDto user = userOptional.get();
+        UserWithRoles userWithRoles = new UserWithRoles();
+        userWithRoles.setId(user.getId());
+        userWithRoles.setName(user.getName());
+        userWithRoles.setLogin(user.getLogin());
+        // Не возвращаем пароль в ответе
 
+        if (user.getRoles() != null && !user.getRoles().isEmpty()) {
             UserWithRoles.Roles soapRoles = new UserWithRoles.Roles();
+            // Конвертируем Set в List для SOAP
             soapRoles.getRole().addAll(
                     user.getRoles().stream()
                             .map(RoleMapper::toSoap)
-                            .collect(Collectors.toList())
+                            .collect(Collectors.toList()) // Явно указываем сбор в List
             );
             userWithRoles.setRoles(soapRoles);
-
-            response.setSuccess(true);
-            response.setUser(userWithRoles);
-        } else {
-            response.setSuccess(false);
         }
 
+        response.setSuccess(true);
+        response.setUser(userWithRoles);
         return response;
     }
 
@@ -106,20 +107,17 @@ public class UserEndpoint {
 
         if (request.getUser() == null) {
             response.setSuccess(false);
-
             return response;
         }
 
         User userWithRoles = mapSoapToEntity(request.getUser());
-
         response = validateAndBuildResponse(response, userWithRoles);
-        if (!response.isSuccess()) {
-            return response;
-        }
 
-        Long userId = userService.save(userWithRoles);
-        response.setSuccess(userId != null);
-        response.setUserId(userId);
+        if (response.isSuccess()) {
+            Long userId = userService.save(userWithRoles);
+            response.setSuccess(userId != null);
+            response.setUserId(userId);
+        }
 
         return response;
     }
@@ -135,16 +133,14 @@ public class UserEndpoint {
         }
 
         User userWithRoles = mapSoapToEntity(request.getUser());
-
         response = validateAndBuildResponse(response, userWithRoles);
-        if (!response.isSuccess()) {
-            return response;
+
+        if (response.isSuccess()) {
+            response.setSuccess(userService.update(userWithRoles));
         }
 
-        response.setSuccess(userService.update(userWithRoles));
         return response;
     }
-
 
     private User mapSoapToEntity(UserInput soapUser) {
         User user = new User();
@@ -154,14 +150,15 @@ public class UserEndpoint {
         user.setPassword(soapUser.getPassword());
 
         if (soapUser.getRoles() != null) {
-            List<Role> roles = soapUser.getRoles().getRole().stream()
-                    .map(RoleMapper::toEntity)
-                    .collect(Collectors.toList());
+            Set<Role> roles = soapUser.getRoles().getRole().stream()
+                    .map(role -> RoleMapper.toEntity(role))
+                    .collect(Collectors.toSet());
             user.setRoles(roles);
         }
 
         return user;
     }
+
     private <T extends BaseResponse> T validateAndBuildResponse(T response, User user) {
         List<ValidationError> errors = userValidator.validate(user);
         if (!errors.isEmpty()) {
@@ -174,5 +171,4 @@ public class UserEndpoint {
         }
         return response;
     }
-
 }

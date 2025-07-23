@@ -7,10 +7,9 @@
     <!-- Enum для ролей -->
     <xs:simpleType name="roleType">
         <xs:restriction base="xs:string">
-            <xs:enumeration value="ADMIN"/>
-            <xs:enumeration value="USER"/>
-            <xs:enumeration value="OPERATOR"/>
-            <xs:enumeration value="ANALYST"/>
+            <xs:pattern value="[A-Z]+"/> <!-- Только заглавные буквы -->
+            <xs:minLength value="2"/>
+            <xs:maxLength value="20"/>
         </xs:restriction>
     </xs:simpleType>
 
