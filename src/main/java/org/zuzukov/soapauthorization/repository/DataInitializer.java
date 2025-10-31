@@ -6,7 +6,7 @@ import org.zuzukov.soapauthorization.entity.Role;
 
 import java.util.List;
 
-// DataInitializer.java
+
 @Component
 public class DataInitializer {
     private final RoleRepository roleRepository;

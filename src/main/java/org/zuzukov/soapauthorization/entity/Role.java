@@ -2,6 +2,8 @@ package org.zuzukov.soapauthorization.entity;
 
 import jakarta.persistence.*;
 
+import java.util.stream.Stream;
+
 @Entity
 
 public class Role {
@@ -18,6 +20,10 @@ public class Role {
 
     public Role() {
 
+    }
+    public static String getStringFromStream(Stream<String> stringStream) {
+        stringStream.map(string -> string + " ").forEach(x -> System.out.println(x));
+        return "";
     }
 
     public Long getId() {

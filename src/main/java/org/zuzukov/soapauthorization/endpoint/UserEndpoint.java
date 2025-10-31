@@ -44,7 +44,7 @@ public class UserEndpoint {
                     user.setId(dto.getId());
                     user.setName(dto.getName());
                     user.setLogin(dto.getLogin());
-                    // Не возвращаем пароль в ответе
+
                     return user;
                 })
                 .collect(Collectors.toList());
@@ -74,15 +74,15 @@ public class UserEndpoint {
         userWithRoles.setId(user.getId());
         userWithRoles.setName(user.getName());
         userWithRoles.setLogin(user.getLogin());
-        // Не возвращаем пароль в ответе
 
         if (user.getRoles() != null && !user.getRoles().isEmpty()) {
             UserWithRoles.Roles soapRoles = new UserWithRoles.Roles();
-            // Конвертируем Set в List для SOAP
+
             soapRoles.getRole().addAll(
                     user.getRoles().stream()
                             .map(RoleMapper::toSoap)
-                            .collect(Collectors.toList()) // Явно указываем сбор в List
+                            .collect(Collectors.toList())
+
             );
             userWithRoles.setRoles(soapRoles);
         }

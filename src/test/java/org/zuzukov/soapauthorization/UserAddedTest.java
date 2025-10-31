@@ -35,7 +35,7 @@ class UserAddedTest {
 
 
         UserInput.Roles roles = new UserInput.Roles();
-        roles.getRole().add("USER"); // Используем сгенерированный enum RoleType
+        roles.getRole().add("USER");
         userInput.setRoles(roles);
         request.setUser(userInput);
 
